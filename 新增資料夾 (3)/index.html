@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>客服快捷話術工作台</title>
+    <link rel="stylesheet" href="style.css"> 
+</head>
+<body>
+
+    <div id="sidebar">
+        <h2>崗位分類 🏢</h2>
+        
+        <div id="megaCategoryButtons">
+            </div>
+        
+        <div id="sidebar-controls">
+            <button class="control-btn add-mega-btn" onclick="addMegaCategory()">➕ 新增崗位</button>
+            
+            <div id="data-transfer-controls">
+                <button class="control-btn" id="exportDataBtn" onclick="exportData()">⬇️ 匯出</button>
+                <button class="control-btn" id="importDataBtn" onclick="document.getElementById('fileInput').click()">⬆️ 匯入</button>
+            </div>
+            </div>
+        
+        <input type="file" id="fileInput" accept=".json" style="display: none;" onchange="importData(event)">
+    </div>
+
+    <div id="main-content">
+        
+        <div id="subCategoryTabs">
+            </div>
+        
+        <div id="blockIndexContainer">
+            </div>
+
+        <div id="scriptsList">
+            </div>
+        
+    </div>
+
+    <div id="copy-message">已複製到剪貼簿 ✅</div>
+    
+    <button id="scrollToTopBtn" onclick="scrollToTop()">⬆️</button>
+    
+    <div id="tabModalOverlay" class="modal-overlay" onclick="closeTabManager()"></div>
+    <div id="tabManagementModal" class="management-modal">
+        <h3>管理「<span id="modalMegaFilterTitle"></span>」的話術分頁</h3>
+        <div id="modalTabList">
+        </div>
+        <div class="modal-actions">
+            <button class="add-btn" onclick="addSubCategory(); renderModalTabList();">➕ 新增分頁</button>
+            <button class="close-btn" onclick="closeTabManager()">關閉</button>
+        </div>
+    </div>
+    
+    <div id="blockModalOverlay" class="modal-overlay" onclick="closeBlockManager()"></div>
+    <div id="blockManagementModal" class="management-modal">
+        <h3>管理「<span id="modalBlockFilterTitle"></span>」分頁下的區塊</h3>
+        <div id="modalBlockList">
+        </div>
+        <div class="modal-actions">
+            <button id="addBlockInModalBtn" onclick="promptAddNewScriptBlock();">➕ 新增區塊</button>
+            <button class="close-btn" onclick="closeBlockManager()">關閉</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

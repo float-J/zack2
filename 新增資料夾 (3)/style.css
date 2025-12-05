@@ -1,0 +1,761 @@
+/* ----------------------------------------------------- */
+/* 顏色變數設定 (深色模式優化) */
+/* ----------------------------------------------------- */
+:root {
+    --color-primary: #00bcd4;          /* 青色/科技藍 (強調色，區塊卡片邊界/高亮) */
+    --color-secondary: #0a0a0a;        /* 極深黑 (側邊欄背景，近似純黑) */
+    --color-accent: #ff4757;           /* 亮紅 (刪除/警告色) */
+    --color-background: #1e1e1e;       /* 深灰 (主體背景，柔和的黑色) */
+    --color-light-bg: #2d2d2d;         /* 較淺的深灰 (區塊背景，有層次感) */
+    --color-text: #e0e0e0;             /* 淺灰 (主要文字顏色) */
+    --color-border: #444444;           /* 中灰 (邊界線，低調分割) */
+    --color-name-bg: #3c3c3c;          /* 名稱欄背景，區塊內部的區分色 */
+    --color-export: #4caf50;           /* 綠色 (匯出) */
+    --color-import: #9c27b0;           /* 紫色 (匯入) */
+    --sidebar-width: 200px;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: var(--color-background);
+    display: flex;
+    min-height: 100vh;
+    color: var(--color-text);
+    /* 平滑捲動 (可選) */
+    scroll-behavior: smooth;
+}
+
+/* ----------------------------------------------------- */
+/* 側邊欄 (崗位分類) 樣式 */
+/* ----------------------------------------------------- */
+
+#sidebar {
+    width: var(--sidebar-width);
+    background-color: var(--color-secondary);
+    color: white;
+    padding: 15px;
+    box-shadow: 4px 0 10px rgba(0, 0, 0, 0.6); /* 更深的陰影效果 */
+    flex-shrink: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+#sidebar h2 {
+    margin-top: 0;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--color-primary);
+    font-size: 1.4em;
+    font-weight: 600;
+    color: var(--color-primary); /* 強調標題顏色 */
+}
+
+#megaCategoryButtons {
+    margin-top: 15px;
+    flex-grow: 1;
+    overflow-y: auto;
+    margin-bottom: 10px;
+}
+
+.mega-category-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 5px;
+    position: relative;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.mega-category-item:hover {
+    background-color: #1a1a1a; /* 懸停時略微變亮 */
+}
+
+.mega-category-item:hover .edit-controls-group {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.mega-category-button {
+    background: none;
+    color: white;
+    border: none;
+    padding: 10px 10px;
+    text-align: left;
+    width: 100%;
+    cursor: pointer;
+    font-size: 1em;
+    transition: background-color 0.2s, color 0.2s;
+    border-radius: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    z-index: 10;
+}
+
+.mega-category-button:hover {
+    background-color: rgba(255, 255, 255, 0.05); /* 輕微高亮 */
+}
+
+.mega-category-button.active {
+    background-color: var(--color-primary);
+    color: var(--color-secondary); /* 啟用時文字用深色增加對比 */
+    font-weight: bold;
+    box-shadow: 0 0 8px rgba(0, 188, 212, 0.5); /* 增加光暈效果 */
+}
+
+.edit-controls-group {
+    position: absolute;
+    right: 5px;
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    transform: translateX(10px);
+    z-index: 20;
+}
+
+.edit-controls-group button {
+    background-color: rgba(0, 0, 0, 0.8);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 4px 6px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 0.8em;
+    line-height: 1;
+    transition: background-color 0.2s;
+}
+
+.edit-controls-group .rename-btn:hover { background-color: #f39c12; }
+.edit-controls-group .delete-btn:hover { background-color: var(--color-accent); }
+
+/* 側邊欄底部控制區 */
+#sidebar-controls {
+    flex-shrink: 0;
+    padding-top: 10px;
+    border-top: 1px solid #444;
+}
+
+.control-btn {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: background-color 0.2s, box-shadow 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.add-mega-btn {
+    background-color: var(--color-accent);
+}
+
+.add-mega-btn:hover {
+    background-color: #c0392b;
+    box-shadow: 0 0 5px var(--color-accent);
+}
+
+/* 新增：匯出/匯入的容器樣式 */
+#data-transfer-controls {
+    display: flex; 
+    gap: 10px;
+    margin-top: 10px;
+}
+
+#data-transfer-controls .control-btn {
+    flex: 1; 
+    margin-top: 0; 
+    padding: 10px 5px; 
+}
+
+#exportDataBtn {
+    background-color: var(--color-export);
+}
+#exportDataBtn:hover {
+    background-color: #388e3c;
+    box-shadow: 0 0 5px var(--color-export);
+}
+
+#importDataBtn {
+    background-color: var(--color-import);
+}
+#importDataBtn:hover {
+    background-color: #7b1fa2;
+    box-shadow: 0 0 5px var(--color-import);
+}
+
+/* ----------------------------------------------------- */
+/* 主要內容區塊 樣式 */
+/* ----------------------------------------------------- */
+
+#main-content {
+    flex-grow: 1;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+/* 話術分頁 (Tabs) 樣式 */
+#subCategoryTabs {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 0 0 10px 0;
+    border-bottom: 2px solid var(--color-primary); /* 強調邊框 */
+    overflow-x: auto;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    background-color: var(--color-background); /* 讓 Tab 懸浮時背景不透明 */
+    z-index: 50;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+#tabButtonsContainer {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 1;
+    overflow-x: auto;
+    padding-bottom: 10px;
+}
+
+.tab-button {
+    padding: 10px 15px;
+    background-color: #444444;
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    font-size: 1em;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+    flex-shrink: 0;
+    font-weight: 500;
+}
+
+.tab-button:hover {
+    background-color: #555555;
+    color: white;
+}
+
+.tab-button.active {
+    background-color: var(--color-primary);
+    color: var(--color-secondary); /* 啟用時文字用深色 */
+    border-color: var(--color-primary);
+    border-bottom: 2px solid var(--color-primary);
+    position: relative;
+    z-index: 1;
+    margin-bottom: -2px;
+    font-weight: bold;
+}
+
+.tab-controls-group {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+    padding-bottom: 10px;
+}
+
+.management-btn {
+    padding: 10px 15px;
+    background-color: #455a64; /* 沉穩的藍灰色 */
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: background-color 0.2s;
+    font-weight: 500;
+}
+
+/* 針對新增分頁按鈕給予輔助色 */
+#addTabButton {
+    background-color: var(--color-export);
+}
+#addTabButton:hover {
+    background-color: #388e3c;
+}
+
+.management-btn:hover {
+    background-color: #546e7a;
+}
+
+/* ----------------------------------------------------- */
+/* 區塊索引列表 樣式 */
+/* ----------------------------------------------------- */
+
+.block-index-wrapper {
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+}
+
+.block-index-wrapper h4 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-size: 1.1em;
+    color: var(--color-primary);
+    border-bottom: 1px dashed #444;
+    padding-bottom: 5px;
+    font-weight: 600;
+}
+
+.index-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.block-index-item {
+    flex-grow: 0;
+    flex-shrink: 0;
+    max-width: calc((100% / 20) - 10px);
+    min-width: 50px;
+
+    padding: 5px 8px;
+    background-color: var(--color-light-bg);
+    border-radius: 4px;
+    font-size: 0.85em;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-decoration: none;
+    color: var(--color-text);
+    display: block;
+    border-left: 3px solid transparent;
+}
+
+.block-index-item:hover {
+    background-color: #444444;
+    color: var(--color-primary); /* 懸停顏色使用強調色 */
+    border-left-color: var(--color-primary);
+    box-shadow: 0 0 5px rgba(0, 188, 212, 0.3);
+}
+
+/* ----------------------------------------------------- */
+/* 話術區塊 (Script Block) 樣式 */
+/* ----------------------------------------------------- */
+
+#scriptsList {
+    /* 固定兩欄佈局 */
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); /* 更彈性的兩欄 */
+    display: grid;
+    gap: 20px;
+}
+
+.no-scripts-placeholder {
+    grid-column: 1 / -1;
+    padding: 40px;
+    text-align: center;
+    color: #999;
+    font-size: 1.2em;
+    border: 2px dashed #444;
+    border-radius: 8px;
+    margin-top: 20px;
+    background-color: #252525;
+}
+
+.add-first-block-btn {
+    background-color: var(--color-export);
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: background-color 0.2s;
+}
+
+.add-first-block-btn:hover {
+    background-color: #388e3c;
+}
+
+
+.script-item {
+    background-color: var(--color-light-bg);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5); /* 更明顯的陰影 */
+    padding: 15px;
+    border-left: 5px solid var(--color-primary);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: transform 0.2s, box-shadow 0.2s;
+    scroll-margin-top: 80px;
+}
+
+.script-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.6);
+}
+
+.script-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #3a3a3a;
+}
+
+.script-header h3 {
+    margin: 0;
+    font-size: 1.2em;
+    color: var(--color-text);
+    padding-right: 60px;
+    font-weight: 600;
+}
+
+/* 區塊級控制 (編輯/刪除整個區塊) */
+.block-controls-bar {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    display: flex;
+    gap: 5px;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.script-item:hover .block-controls-bar {
+    opacity: 1;
+}
+
+.block-controls-bar button {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--color-text);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 5px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9em;
+    line-height: 1;
+    transition: background-color 0.2s;
+}
+
+.block-controls-bar .rename-btn:hover { background-color: #f1c40f; color: #333; }
+.block-controls-bar .delete-btn:hover { background-color: var(--color-accent); color: white; }
+
+/* 單個話術行 (Script Line) 樣式 */
+.script-line-container {
+    display: flex;
+    align-items: stretch;
+    padding: 5px 0;
+    position: relative;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.script-line-container:last-child {
+    border-bottom: none;
+}
+
+/* 名稱欄位樣式 */
+.script-name {
+    width: 90px; /* 略微加寬 */
+    flex-shrink: 0;
+    background-color: var(--color-name-bg);
+    color: #ddd;
+    padding: 8px;
+    line-height: 1.6;
+    border-right: 1px solid #555;
+    border-radius: 4px 0 0 4px;
+    font-size: 0.85em;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.2s;
+    font-weight: 600;
+}
+
+.script-name:hover {
+    background-color: #555555;
+    color: var(--color-primary); /* 懸停時強調色 */
+}
+
+.script-text {
+    flex-grow: 1;
+    line-height: 1.6;
+    cursor: pointer;
+    user-select: none;
+    padding: 8px 10px;
+    background-color: transparent;
+    border-radius: 0 4px 4px 0;
+    border: 1px solid transparent;
+    word-wrap: break-word;
+    transition: background-color 0.2s;
+    display: flex;
+    align-items: center;
+}
+
+.script-line-container:hover .script-text {
+    background-color: #383838;
+}
+
+.script-line-container:hover .script-line-controls {
+    opacity: 1;
+}
+
+.script-name.copied,
+.script-text.copied {
+    background-color: #1abc9c !important; /* 複製成功使用明顯的綠色 */
+    border-color: #1abc9c;
+    color: white;
+}
+
+/* 單個話術行控制 (編輯/刪除單條話術) */
+.script-line-controls {
+    display: flex;
+    gap: 3px;
+    flex-shrink: 0;
+    opacity: 0;
+    transition: opacity 0.2s;
+    margin-left: 10px;
+    padding-top: 5px;
+}
+
+.script-line-controls button {
+    background: rgba(255, 255, 255, 0.15);
+    color: var(--color-text);
+    border: none;
+    padding: 2px 5px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 0.7em;
+    line-height: 1;
+    transition: background-color 0.2s;
+    height: 20px;
+}
+.script-line-controls .edit-btn:hover { background-color: #f1c40f; }
+.script-line-controls .delete-btn:hover { background-color: var(--color-accent); }
+
+/* 區塊內新增話術按鈕 */
+.add-script-in-block-btn {
+    width: 100%;
+    padding: 8px;
+    margin-top: 10px;
+    background-color: #455a64;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: background-color 0.2s;
+}
+.add-script-in-block-btn:hover {
+    background-color: #546e7a;
+}
+
+/* ----------------------------------------------------- */
+/* 複製提示 (Toast) 樣式 */
+/* ----------------------------------------------------- */
+#copy-message {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: var(--color-secondary);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 5px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.6);
+    z-index: 1000;
+    display: none;
+    font-size: 1em;
+    white-space: nowrap;
+    border: 1px solid var(--color-primary);
+}
+
+/* ----------------------------------------------------- */
+/* 返回頂部按鈕 (Go to Top Button) */
+/* ----------------------------------------------------- */
+#scrollToTopBtn {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background-color: var(--color-primary);
+    color: var(--color-secondary);
+    border: none;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    font-size: 24px;
+    line-height: 50px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    transition: background-color 0.3s, opacity 0.3s, transform 0.3s;
+    z-index: 900;
+    display: none;
+    font-weight: bold;
+}
+
+#scrollToTopBtn:hover {
+    background-color: #00838f;
+    transform: scale(1.1);
+}
+
+
+/* ----------------------------------------------------- */
+/* Modal 彈窗樣式 (通用樣式，適用於分頁和區塊管理) */
+/* ----------------------------------------------------- */
+
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.9);
+    z-index: 999;
+}
+
+.management-modal {
+    display: none;
+    background-color: #333333;
+    color: var(--color-text);
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+    width: 90%;
+    max-width: 550px;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1000;
+    border: 1px solid var(--color-primary);
+}
+
+.management-modal h3 {
+    border-bottom: 2px solid var(--color-primary);
+    padding-bottom: 10px;
+    margin-top: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+}
+
+/* 列表項目通用樣式 */
+.modal-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px dashed #666;
+    transition: background-color 0.2s;
+}
+
+.modal-item:hover {
+    background-color: #3a3a3a;
+}
+
+.modal-item:last-child {
+    border-bottom: none;
+}
+
+.modal-item span {
+    font-weight: 500;
+    flex-grow: 1;
+    padding-right: 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.modal-controls button {
+    background: #555;
+    color: white;
+    border: none;
+    padding: 5px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-left: 5px;
+    font-size: 0.9em;
+    line-height: 1;
+    transition: background-color 0.2s;
+}
+
+.modal-controls .delete-btn {
+    background-color: var(--color-accent);
+}
+.modal-controls .delete-btn:hover {
+    background-color: #c0392b;
+}
+
+.modal-controls .rename-btn {
+    background-color: #f39c12;
+    color: #333;
+}
+.modal-controls .rename-btn:hover {
+    background-color: #d68910;
+}
+
+/* 區塊管理專用樣式 */
+#blockManagementModal .modal-controls .move-btn {
+    background-color: #2c3e50;
+}
+#blockManagementModal .modal-controls .move-btn:hover {
+    background-color: #34495e;
+}
+
+
+.modal-actions {
+    margin-top: 20px;
+    text-align: right;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.modal-actions button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background-color 0.2s;
+}
+
+.modal-actions .close-btn {
+    background-color: #6c7a89;
+    color: white;
+}
+.modal-actions .close-btn:hover {
+    background-color: #5d6872;
+}
+
+.modal-actions .add-btn {
+    background-color: var(--color-primary);
+    color: var(--color-secondary);
+}
+.modal-actions .add-btn:hover {
+    background-color: #00838f;
+    color: white;
+}
+
+/* 區塊管理額外新增按鈕 (左側) */
+#modalBlockList + .modal-actions {
+    justify-content: space-between;
+}
+
+#addBlockInModalBtn {
+    background-color: var(--color-export);
+    color: white;
+    order: -1;
+}
+#addBlockInModalBtn:hover {
+    background-color: #388e3c;
+}
